@@ -4,7 +4,7 @@
 
 | 角色 | 姓名（学号） | GitHub | 仓库 | 技术栈 |
 | --- | --- | --- | --- | --- |
-| 本人 | 陈寒峰（24110741098） | Chf3215778238 | <https://github.com/Chf3215778238/CampusClubSign> | Java EE 8（`javax.servlet.*`）+ Tomcat 9 + MySQL 8 |
+| 本人 | 陈寒峰（24110741098） | Chf3215778238 | <https://github.com/Chf3215778238/javaee-cd-2026-24110741098-chenhanfeng> | Java EE 8（`javax.servlet.*`）+ Tomcat 9 + MySQL 8 |
 | 搭档 | 郑红（24110741104，24 软工 2 班） | kiyoyam | <https://github.com/kiyoyam/IdeaProjects> | Spring Boot 2.7.18 + MyBatis-Plus + MySQL 8 + Vue 3 |
 
 协作权限：本人已在 GitHub 仓库 `Settings → Collaborators and teams` 中添加搭档 `kiyoyam` 为协作者（Write），用于其部署与提交改动。
@@ -19,7 +19,7 @@
 
 | 步骤 | 命令 / 操作 | 预期 | 结果 |
 | --- | --- | --- | --- |
-| 1 取得代码 | `git clone https://github.com/Chf3215778238/CampusClubSign.git` | 得到 `src`、`pom.xml`、`schema.sql`、`README.md` | ✅ 成功，拉取 42 个对象 |
+| 1 取得代码 | `git clone https://github.com/Chf3215778238/javaee-cd-2026-24110741098-chenhanfeng.git` | 得到 `src`、`pom.xml`、`schema.sql`、`README.md` | ✅ 成功，拉取 42 个对象 |
 | 2 初始化数据库 | `mysql --default-character-set=utf8mb4 -uroot -p < schema.sql` | `campus_club` 库中 5 张表 | ✅ 成功：建库 `campus_club`、5 张表、3 个示例账号（首次漏写字符集参数报 ERROR 1406，见下方卡点） |
 | 3 配置连接 | 改 `src/main/java/com/club/util/DBUtil.java` 中数据库口令 | 与本机 MySQL 一致 | ✅ 成功（仅改本机副本，未提交、未推送） |
 | 4 构建 | `mvn clean package -DskipTests` | 产出 `target/campus-sign-1.0-SNAPSHOT.war` | ✅ `BUILD SUCCESS` |
