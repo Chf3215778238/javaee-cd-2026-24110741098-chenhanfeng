@@ -31,8 +31,8 @@ set PATH=%JAVA_HOME%\bin;%PATH%
 ## 2. 获取代码
 
 ```bat
-git clone https://github.com/Chf3215778238/CampusClubSign.git
-cd CampusClubSign
+git clone https://github.com/Chf3215778238/javaee-cd-2026-24110741098-chenhanfeng.git
+cd javaee-cd-2026-24110741098-chenhanfeng
 ```
 
 ## 3. 数据库初始化
