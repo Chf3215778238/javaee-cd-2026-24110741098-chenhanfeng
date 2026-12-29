@@ -4,6 +4,8 @@
 
 工具：DeepSeek 编程助手（Web 对话）。使用方式大多是先给它技术基线、类名和已有代码，让它出单文件或一段方案，再复制到 IDEA 里编译、部署、看页面和数据库结果。
 
+截至 2026-12-29 共 9 条：2026-12-01 有 6 条，2026-12-02、2026-12-28、2026-12-29 各 1 条。后面的重要协助继续往这张表里补，不只在第一轮留痕。
+
 | 时间 | 目的与提示要点 | AI 产出摘要 | 我做了什么修改 | 验证与对应记录 |
 | --- | --- | --- | --- | --- |
 | 2026-12-01 | 写一个 Java EE 8 + Tomcat 9 的报名 Servlet：接收 `activityId`、`action`，登录用户从 session 的 `loginUser` 取，处理中文编码 | 生成了 `@WebServlet("/signup")` 的 Servlet，含取 session、解析参数、报名/取消分支和 `sendRedirect` | 补 `response.setContentType("text/html;charset=utf-8")`；跳转改用 `request.getContextPath()`；`activityId` 增加 `NumberFormatException` 捕获，避免非法参数直接 500。**这个版本只判断了是否重复报名**，活动状态、报名时间窗、名额上限都没有做 | 学生账号报名、取消各一次，详情页人数 0→1→0；`?activityId=abc` 显示提示而不是 500。快照见 `docs/SignUpServlet_MVP_snapshot.java`，对应提交 `4328e448` |
@@ -14,6 +16,7 @@
 | 2026-12-01 | 搭档项目部署时 Maven 很慢、接口连不上、登录返回 500，让它帮忙判断原因 | 建议用 `-o` 离线加速、把 `application.yml` 的 URL 改成 3307、检查是否 BCrypt 加密 | 三条都没有直接采纳：本地仓库是空的，离线一定失败，真正原因是 HTTP 镜像；按约定不改搭档源码，启动时用 `--spring.datasource.url` 覆盖；500 是 PowerShell 传 JSON 时引号被吞，改用 `--data-binary @login.json` 后返回 200 | 构建 `BUILD SUCCESS`，`stu001/123456` 登录后任务列表返回 3 条。过程在实验六报告中，接口返回留存于 `reports/evidence` |
 | 2026-12-02 | 整理八份实验报告、截图和证据并归档到仓库的 `reports/` 目录 | 给出按报告、证据、截图、实验源码分目录的结构和提交拆分 | 我确认了上传范围，没有把 `_env`、`target`、`.jar`、`.zip` 这些环境和构建产物传上去；回执 PDF 单独保留 | 上传后逐个文件比对远端 blob 哈希，217 个文件一致。提交 `5d905566`、`206fc843`、`c8e478b2` |
 | 2026-12-28 | 老师指出仓库名和必备文件不符合课程设计规范，要求补 `AI_LOG`、需求文档、架构与数据库文档，并把仓库迁到 `javaee-cd-2026-24110741098-chenhanfeng` 格式 | 起草了 [需求文档](需求文档.md)、[架构与数据库文档](架构与数据库文档.md) 和本文件，重写了 README 的目录、数据库配置和运行步骤 | 对照 `pom.xml`、`schema.sql`、Servlet/DAO/Service 实际核对后，删掉代码没有实现的功能描述；把密码明文、JSP 跨层调用、活动归属校验不足、并发超卖等问题写进“已知问题”，没有写成已完成。本轮没有改动业务代码 | 文档里的路径、表名、索引、提交号均可对照源码和 Git 历史；本轮提交信息见仓库 `main` 分支最新提交 |
+| 2026-12-29 | 按平台第一轮评语补全架构文档 1.1 节，核对 README 和全部 SQL 路径，给活动状态增加数据库 CHECK，并确认 HealthServlet 是否真的存在 | 我先把评语逐条对照仓库和远端；AI 协助起草了 DAO/Service 类级职责表、SQL 路径索引和旧库迁移 SQL | 发现 `HealthServlet` 已在 `src/main/java/com/club/servlet/HealthServlet.java`，没有重复创建，也没有从架构文档删掉；在 `schema.sql` 的 `activity` 表内加 `chk_status`，另写 `sql/migrations/20261229_add_activity_status_check.sql` 给旧库升级；README 改成按实际路径列目录并列出全部 SQL；架构文档补全 DAO/Service 分工，并在待改进项里点名 `SignUpService` 并发。本轮未改 Java 业务代码 | 在 MySQL 8.0.28 的临时库里执行 `schema.sql`：`chk_status` 存在，`normal` 能插入，`bogus` 报 `ERROR 3819 (HY000): Check constraint 'chk_status' is violated`；模拟旧表后执行迁移脚本也能补上约束，临时库已删除 |
 
 ## 没有采纳的 AI 建议
 
