@@ -21,31 +21,48 @@ Java EE 及高级开发课程设计（2026）
 
 技术栈的选择原因和放弃的方案见 [`架构与数据库文档.md`](架构与数据库文档.md)。
 
-## 目录说明
+## 仓库目录（按实际路径核对）
 
-```text
-src/main/java/com/club/
-├── dao/        UserDao、ClubDao、ActivityDao、SignUpDao、SignInDao
-├── entity/     User、Club、Activity、SignUp、SignIn
-├── filter/     EncodingFilter，统一请求和响应编码
-├── service/    SignUpService，报名业务规则
-├── servlet/    登录、注册、活动、社团、报名、签到等控制器
-└── util/       DBUtil，Druid 数据源和连接参数读取
+主项目和课程设计文档都在仓库根目录；`reports/` 是实验与搭档项目的归档，不要把它和主项目的 SQL 混在一起。
 
-src/main/webapp/
-├── jsp/        页面
-├── static/     样式
-└── WEB-INF/    web.xml 与 db.properties
+| 路径（相对仓库根目录） | 实际内容 |
+| --- | --- |
+| `src/main/java/com/club/dao/` | UserDao、ClubDao、ActivityDao、SignUpDao、SignInDao |
+| `src/main/java/com/club/entity/` | User、Club、Activity、SignUp、SignIn |
+| `src/main/java/com/club/filter/` | EncodingFilter，统一请求和响应编码 |
+| `src/main/java/com/club/service/` | SignUpService，报名、取消报名的业务规则 |
+| `src/main/java/com/club/servlet/` | 登录、注册、活动、社团、报名、签到等控制器，以及 HealthServlet |
+| `src/main/java/com/club/util/` | DBUtil，Druid 数据源和连接参数读取 |
+| `src/main/webapp/jsp/` | 16 个 JSP 页面 |
+| `src/main/webapp/static/` | `style.css` |
+| `src/main/webapp/WEB-INF/` | `web.xml`、`classes/db.properties` |
+| `schema.sql` | 主项目的建库、建表、示例账号和活动（根目录） |
+| `sql/demo-data.sql` | 主项目的报名、签到演示数据 |
+| `sql/migrations/` | 旧库升级脚本 |
+| `docs/` | 配对部署记录、AI 审查记录、搭档回执 PDF |
+| `reports/` | 实验一至八的报告、证据、截图，以及实验和搭档项目源码快照 |
+| `deploy/` | `verify.bat` 部署后验证脚本 |
 
-schema.sql       建库、建表、示例账号和活动
-sql/demo-data.sql  报名与签到演示数据
-docs/            部署记录、配对部署材料、AI 审查记录
-reports/         实验一至八的报告和过程证据
-```
+`HealthServlet` 的实际源码是 `src/main/java/com/club/servlet/HealthServlet.java`，映射路径为 `/health`。`reports/` 里没有它的副本，也不需要另建一份。
+
+### SQL 脚本位置
+
+仓库里共有下面这些 SQL 脚本，执行前先看用途：
+
+| 脚本（相对仓库根目录） | 用途 | 是否用于主项目初始化 |
+| --- | --- | --- |
+| `schema.sql` | 主项目 `campus_club` 建库、5 张表、示例账号和活动 | 是 |
+| `sql/demo-data.sql` | 主项目报名时间窗、名额、签到演示数据 | 是，按需执行 |
+| `sql/migrations/20261229_add_activity_status_check.sql` | 给旧版 `activity` 表补 `chk_status` 检查约束 | 旧库升级用 |
+| `reports/labs/lab2-jdbc-crud/sql/schema.sql` | 实验二的 `jee_lab.t_score` 成绩表 | 否，实验归档 |
+| `reports/labs/lab3-session-filter-jstl/sql/schema.sql` | 实验三复用的成绩表建库脚本 | 否，实验归档 |
+| `reports/labs/lab3-session-filter-jstl/sql/lab3.sql` | 实验三的 `sys_user` 登录用户表 | 否，实验归档 |
+| `reports/partner-project/backend/sql/campus_errand.sql` | 搭档校园跑腿项目的 `campus_errand` 初始化 | 否，搭档项目快照 |
+| `reports/partner-project/backend/sql/upgrade_v2_evaluation.sql` | 搭档项目评价模块 v2 升级 | 否，搭档项目快照 |
 
 ## 数据库初始化
 
-建表脚本是根目录的 [`schema.sql`](schema.sql)，包含 `user`、`club`、`activity`、`sign_up`、`sign_in` 五张表和三条示例账号。导入时要指定 utf8mb4，否则中文姓名可能报 `ERROR 1406`：
+建表脚本是根目录的 [`schema.sql`](schema.sql)，包含 `user`、`club`、`activity`、`sign_up`、`sign_in` 五张表和三条示例账号。活动表的 `status` 字段有 `chk_status` 检查约束，数据库只接受 `normal`、`end`、`cancel` 三个值。导入时要指定 utf8mb4，否则中文姓名可能报 `ERROR 1406`：
 
 ```bash
 mysql -u root -p --default-character-set=utf8mb4 < schema.sql
@@ -58,6 +75,8 @@ mysql -u root -p --default-character-set=utf8mb4 < schema.sql
 | `admin` | 超级管理员 | 维护社团、指定社团负责人 |
 | `clubadmin` | 社团管理员 | 维护本社团活动、查看报名和签到名单 |
 | `student` | 学生 | 浏览活动、报名、签到、查看个人中心 |
+
+如果数据库是 2026-12-29 之前用旧版脚本建的，`activity` 表还没有 `chk_status` 约束，执行一次 [`sql/migrations/20261229_add_activity_status_check.sql`](sql/migrations/20261229_add_activity_status_check.sql) 即可；新建库直接执行根目录的 `schema.sql`，不需要再执行这个迁移脚本。这个脚本只改约束，不会修改已有的活动数据；旧库里如果有三个值之外的 `status`，`ALTER TABLE` 会失败，要先把那几行改到 `normal`、`end` 或 `cancel`。
 
 ## 数据库连接配置
 
@@ -109,6 +128,7 @@ copy target\campus-sign-1.0-SNAPSHOT.war %CATALINA_HOME%\webapps\campus-club.war
 - 部分 JSP 为了少写一层代码直接调用 DAO，`activityDetail.jsp` 等页面还存在跨层调用；
 - 活动管理接口只校验了“是社团管理员”，没有再次核对活动是否属于本人负责的社团；
 - 报名名额的检查是“先 count 再 insert”，并发报名时可能超过 `max_num`；同一用户的重复报名有唯一键兜底；
+- `activity.status` 已经有数据库 `chk_status` 约束，但 `max_num`、积分和时间先后的服务端校验还不完整；
 - 没有自动化测试，当前验证主要靠页面操作、接口返回和 `schema.sql`/`sql/demo-data.sql` 中的数据。
 
 这些问题的位置、影响和下一步的修改办法写在 [`架构与数据库文档.md`](架构与数据库文档.md) 的“已知问题与后续计划”一节。下一轮课程设计会优先处理密码存储和权限校验。
