@@ -59,6 +59,7 @@ CREATE TABLE `activity` (
     `create_time` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (`id`),
     KEY `idx_activity_club` (`club_id`),
+    CONSTRAINT `chk_status` CHECK (`status` IN ('normal', 'end', 'cancel')),
     CONSTRAINT `fk_activity_club` FOREIGN KEY (`club_id`) REFERENCES `club` (`id`) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '社团活动表';
 
