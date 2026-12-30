@@ -31,7 +31,7 @@ Java EE 及高级开发课程设计（2026）
 | `src/main/java/com/club/entity/` | User、Club、Activity、SignUp、SignIn |
 | `src/main/java/com/club/filter/` | EncodingFilter，统一请求和响应编码 |
 | `src/main/java/com/club/service/` | SignUpService，报名、取消报名的业务规则 |
-| `src/main/java/com/club/servlet/` | 登录、注册、活动、社团、报名、签到等控制器，以及 HealthServlet |
+| `src/main/java/com/club/servlet/` | 登录、注册、活动、社团、报名、签到等控制器，以及 ActivityStatusServlet、HealthServlet |
 | `src/main/java/com/club/util/` | DBUtil，Druid 数据源和连接参数读取 |
 | `src/main/webapp/jsp/` | 16 个 JSP 页面 |
 | `src/main/webapp/static/` | `style.css` |
@@ -53,6 +53,16 @@ sql/
 └── migrations/
     └── 20261229_add_activity_status_check.sql
 ```
+
+### docs 目录里的文件
+
+| 路径 | 用途 |
+| --- | --- |
+| `docs/AI-REVIEW.md` | AI 生成报名代码和 DBUtil 的三层审查记录 |
+| `docs/PAIRING-DEPLOY.md` | 与郑红的配对部署记录和确认单 |
+| `docs/partner/部署回执-CampusClubSign-郑红.pdf` | 搭档部署回执原件（3 页） |
+| `docs/DBUtil_before_hardening.java` | 数据库连接加固前快照 |
+| `docs/SignUpServlet_MVP_snapshot.java` | 报名 Servlet 的 MVP 快照 |
 
 ### SQL 脚本位置
 
@@ -91,10 +101,12 @@ mysql -u root -p --default-character-set=utf8mb4 < schema.sql
 
 活动状态在数据库和代码里都是 `normal`（进行中）、`end`（已结束）、`cancel`（已取消）三种，`activity.status` 有 `chk_status` 检查约束兜底。
 
-- 社团管理员进入“活动管理”后，可以对进行中的活动点“结束”或“取消”，也可以对已结束、已取消的活动点“恢复进行”；
+- 社团管理员进入“活动管理”后，每一行有状态下拉框（进行中 / 已结束 / 已取消）和“切换”按钮，提交到 `POST /manage/activity/status`，由 `ActivityStatusServlet` 处理；
 - 学生打开活动详情页，标题旁边会显示“进行中（normal）”“已结束（end）”或“已取消（cancel）”；
 - 非 `normal` 的活动不再显示“我要报名”，而是显示禁用的“报名已关闭”按钮，服务端也会拒绝报名、取消报名和签到；
 - 执行过 `schema.sql` 后，再执行一次 `sql/demo-data.sql`，8 个演示活动会同时覆盖三种状态，可在活动列表和管理页看到。
+
+权限方面，管理 Servlet 和所有管理 JSP 都会检查角色；社团管理页面只允许超级管理员，活动管理、报名名单、签到名单和活动维护页面只允许社团管理员，并且核对活动是否属于当前管理员负责的社团。修改社团时选择的新负责人会写入 `club.admin_id`。
 
 ## 数据库连接配置
 
@@ -144,9 +156,8 @@ copy target\campus-sign-1.0-SNAPSHOT.war %CATALINA_HOME%\webapps\campus-club.war
 
 - 密码目前以明文存入 `user.password`，只适合课程演示，不能直接上线；
 - 部分 JSP 为了少写一层代码直接调用 DAO，`activityDetail.jsp` 等页面还存在跨层调用；
-- 活动管理接口只校验了“是社团管理员”，没有再次核对活动是否属于本人负责的社团；
 - 报名名额的检查是“先 count 再 insert”，并发报名时可能超过 `max_num`；同一用户的重复报名有唯一键兜底；
 - `activity.status` 已经有数据库 `chk_status` 约束，但 `max_num`、积分和时间先后的服务端校验还不完整；
 - 没有自动化测试，当前验证主要靠页面操作、接口返回和 `schema.sql`/`sql/demo-data.sql` 中的数据。
 
-这些问题的位置、影响和下一步的修改办法写在 [`架构与数据库文档.md`](架构与数据库文档.md) 的“待改进和已知问题”一节。下一轮课程设计会优先处理密码存储和权限校验。
+这些问题的位置、影响和下一步的修改办法写在 [`架构与数据库文档.md`](架构与数据库文档.md) 的“待改进和已知问题”一节。下一轮课程设计会优先处理密码存储和报名并发。
