@@ -1,6 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ page import="com.club.entity.User" %>
 <%@ page import="com.club.entity.SignIn" %>
+<%@ page import="com.club.entity.Activity" %>
+<%@ page import="com.club.entity.Club" %>
+<%@ page import="com.club.dao.ActivityDao" %>
+<%@ page import="com.club.dao.ClubDao" %>
 <%@ page import="com.club.dao.SignInDao" %>
 <%@ page import="java.util.List" %>
 <%@ page import="java.text.SimpleDateFormat" %>
@@ -10,8 +14,28 @@
         response.sendRedirect(request.getContextPath() + "/jsp/login.jsp");
         return;
     }
+    if(!"clubAdmin".equals(loginUser.getRole())){
+        response.sendError(HttpServletResponse.SC_FORBIDDEN, "只有社团管理员可以查看签到名单");
+        return;
+    }
     String ctx = request.getContextPath();
-    int id = Integer.parseInt(request.getParameter("id"));
+    Club myClub = new ClubDao().findByAdmin(loginUser.getId());
+    int id;
+    try {
+        id = Integer.parseInt(request.getParameter("id"));
+    } catch (NumberFormatException e) {
+        response.sendError(HttpServletResponse.SC_BAD_REQUEST, "活动参数不合法");
+        return;
+    }
+    Activity act = new ActivityDao().findById(id);
+    if(myClub == null || act == null){
+        response.sendError(HttpServletResponse.SC_NOT_FOUND, "活动不存在或账号未绑定社团");
+        return;
+    }
+    if(act.getClubId() == null || !act.getClubId().equals(myClub.getId())){
+        response.sendError(HttpServletResponse.SC_FORBIDDEN, "只能查看本社团活动的签到名单");
+        return;
+    }
     SignInDao signInDao = new SignInDao();
     List<SignIn> list = signInDao.listByActivity(id);
     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");

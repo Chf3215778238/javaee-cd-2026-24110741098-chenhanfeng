@@ -10,6 +10,10 @@
         response.sendRedirect(request.getContextPath() + "/jsp/login.jsp");
         return;
     }
+    if(!"superAdmin".equals(loginUser.getRole())){
+        response.sendError(HttpServletResponse.SC_FORBIDDEN, "只有超级管理员可以管理社团");
+        return;
+    }
     String ctx = request.getContextPath();
     ClubDao clubDao = new ClubDao();
     UserDao userDao = new UserDao();

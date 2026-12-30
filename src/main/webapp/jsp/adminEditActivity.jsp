@@ -11,6 +11,10 @@
         response.sendRedirect(request.getContextPath() + "/jsp/login.jsp");
         return;
     }
+    if(!"clubAdmin".equals(loginUser.getRole())){
+        response.sendError(HttpServletResponse.SC_FORBIDDEN, "只有社团管理员可以维护活动");
+        return;
+    }
     String ctx = request.getContextPath();
     ClubDao clubDao = new ClubDao();
     Club myClub = clubDao.findByAdmin(loginUser.getId());
@@ -22,9 +26,18 @@
     Activity act = null;
     String idParam = request.getParameter("id");
     if(idParam != null && !idParam.isEmpty()){
-        editId = Integer.parseInt(idParam);
-        ActivityDao actDao = new ActivityDao();
-        act = actDao.findById(editId);
+        try {
+            editId = Integer.parseInt(idParam);
+            ActivityDao actDao = new ActivityDao();
+            act = actDao.findById(editId);
+        } catch (NumberFormatException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "活动参数不合法");
+            return;
+        }
+        if(act == null || act.getClubId() == null || !act.getClubId().equals(myClub.getId())){
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "只能编辑本社团的活动");
+            return;
+        }
     }
     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
     String title = act != null ? act.getTitle() : "";

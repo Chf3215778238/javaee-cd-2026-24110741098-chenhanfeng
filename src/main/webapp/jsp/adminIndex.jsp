@@ -6,6 +6,10 @@
         response.sendRedirect(request.getContextPath() + "/jsp/login.jsp");
         return;
     }
+    if(!"clubAdmin".equals(loginUser.getRole())){
+        response.sendError(HttpServletResponse.SC_FORBIDDEN, "只有社团管理员可以访问管理中心");
+        return;
+    }
     String ctx = request.getContextPath();
 %>
 <html>

@@ -6,6 +6,10 @@
         response.sendRedirect(request.getContextPath() + "/jsp/login.jsp");
         return;
     }
+    if(!"superAdmin".equals(loginUser.getRole())){
+        response.sendError(HttpServletResponse.SC_FORBIDDEN, "只有超级管理员可以访问该页面");
+        return;
+    }
     String ctx = request.getContextPath();
 %>
 <html>
