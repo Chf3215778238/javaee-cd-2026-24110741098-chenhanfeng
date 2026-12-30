@@ -45,6 +45,15 @@ Java EE 及高级开发课程设计（2026）
 
 `HealthServlet` 的实际源码是 `src/main/java/com/club/servlet/HealthServlet.java`，映射路径为 `/health`。`reports/` 里没有它的副本，也不需要另建一份。
 
+根目录的 `sql` 目录实际包含下面两个文件：
+
+```text
+sql/
+├── demo-data.sql
+└── migrations/
+    └── 20261229_add_activity_status_check.sql
+```
+
 ### SQL 脚本位置
 
 仓库里共有下面这些 SQL 脚本，执行前先看用途：
@@ -52,7 +61,7 @@ Java EE 及高级开发课程设计（2026）
 | 脚本（相对仓库根目录） | 用途 | 是否用于主项目初始化 |
 | --- | --- | --- |
 | `schema.sql` | 主项目 `campus_club` 建库、5 张表、示例账号和活动 | 是 |
-| `sql/demo-data.sql` | 主项目报名时间窗、名额、签到演示数据 | 是，按需执行 |
+| `sql/demo-data.sql` | 主项目的正常报名、已结束、已取消和签到演示数据 | 是，按需执行 |
 | `sql/migrations/20261229_add_activity_status_check.sql` | 给旧版 `activity` 表补 `chk_status` 检查约束 | 旧库升级用 |
 | `reports/labs/lab2-jdbc-crud/sql/schema.sql` | 实验二的 `jee_lab.t_score` 成绩表 | 否，实验归档 |
 | `reports/labs/lab3-session-filter-jstl/sql/schema.sql` | 实验三复用的成绩表建库脚本 | 否，实验归档 |
@@ -68,7 +77,7 @@ Java EE 及高级开发课程设计（2026）
 mysql -u root -p --default-character-set=utf8mb4 < schema.sql
 ```
 
-需要验证报名时间窗、名额已满、报名截止和现场签到这几条规则时，再执行 `sql/demo-data.sql`。示例账号的密码都是 `123456`：
+需要验证报名时间窗、名额已满、报名截止和现场签到这几条规则时，再执行 `sql/demo-data.sql`。这个脚本会插入 8 个演示活动：`normal` 5 个、`end` 2 个、`cancel` 1 个，用来覆盖三种活动状态的展示和限制。示例账号的密码都是 `123456`：
 
 | 账号 | 角色 | 用途 |
 | --- | --- | --- |
@@ -77,6 +86,15 @@ mysql -u root -p --default-character-set=utf8mb4 < schema.sql
 | `student` | 学生 | 浏览活动、报名、签到、查看个人中心 |
 
 如果数据库是 2026-12-29 之前用旧版脚本建的，`activity` 表还没有 `chk_status` 约束，执行一次 [`sql/migrations/20261229_add_activity_status_check.sql`](sql/migrations/20261229_add_activity_status_check.sql) 即可；新建库直接执行根目录的 `schema.sql`，不需要再执行这个迁移脚本。这个脚本只改约束，不会修改已有的活动数据；旧库里如果有三个值之外的 `status`，`ALTER TABLE` 会失败，要先把那几行改到 `normal`、`end` 或 `cancel`。
+
+## 活动状态和演示
+
+活动状态在数据库和代码里都是 `normal`（进行中）、`end`（已结束）、`cancel`（已取消）三种，`activity.status` 有 `chk_status` 检查约束兜底。
+
+- 社团管理员进入“活动管理”后，可以对进行中的活动点“结束”或“取消”，也可以对已结束、已取消的活动点“恢复进行”；
+- 学生打开活动详情页，标题旁边会显示“进行中（normal）”“已结束（end）”或“已取消（cancel）”；
+- 非 `normal` 的活动不再显示“我要报名”，而是显示禁用的“报名已关闭”按钮，服务端也会拒绝报名、取消报名和签到；
+- 执行过 `schema.sql` 后，再执行一次 `sql/demo-data.sql`，8 个演示活动会同时覆盖三种状态，可在活动列表和管理页看到。
 
 ## 数据库连接配置
 
@@ -131,4 +149,4 @@ copy target\campus-sign-1.0-SNAPSHOT.war %CATALINA_HOME%\webapps\campus-club.war
 - `activity.status` 已经有数据库 `chk_status` 约束，但 `max_num`、积分和时间先后的服务端校验还不完整；
 - 没有自动化测试，当前验证主要靠页面操作、接口返回和 `schema.sql`/`sql/demo-data.sql` 中的数据。
 
-这些问题的位置、影响和下一步的修改办法写在 [`架构与数据库文档.md`](架构与数据库文档.md) 的“已知问题与后续计划”一节。下一轮课程设计会优先处理密码存储和权限校验。
+这些问题的位置、影响和下一步的修改办法写在 [`架构与数据库文档.md`](架构与数据库文档.md) 的“待改进和已知问题”一节。下一轮课程设计会优先处理密码存储和权限校验。

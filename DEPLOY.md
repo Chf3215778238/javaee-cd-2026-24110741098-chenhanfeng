@@ -69,6 +69,8 @@ mysql -u root -p -e "use campus_club; show tables;"
 mysql -u root -p --default-character-set=utf8mb4 < sql/demo-data.sql
 ```
 
+这个脚本会插入 8 个演示活动，其中 `normal` 5 个、`end` 2 个、`cancel` 1 个，用来验证三种状态在列表、详情页和报名入口里的表现。用 2026-12-29 之前旧脚本建过的库，先执行一次 `sql/migrations/20261229_add_activity_status_check.sql` 补上活动状态检查约束，再导入演示数据；新建库直接执行根目录 `schema.sql` 就可以，不需要重复执行迁移。
+
 ## 4. 数据库连接配置
 
 **方式 A：配置文件（推荐）**
