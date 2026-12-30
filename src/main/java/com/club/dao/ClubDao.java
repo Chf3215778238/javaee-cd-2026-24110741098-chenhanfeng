@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -100,7 +101,7 @@ public class ClubDao {
 
     // 更新社团
     public boolean update(Club club) {
-        String sql = "update club set club_name=?,intro=? where id=?";
+        String sql = "update club set club_name=?,intro=?,admin_id=? where id=?";
         Connection conn = null;
         PreparedStatement pstmt = null;
         try {
@@ -108,7 +109,12 @@ public class ClubDao {
             pstmt = conn.prepareStatement(sql);
             pstmt.setString(1, club.getClubName());
             pstmt.setString(2, club.getIntro());
-            pstmt.setInt(3, club.getId());
+            if (club.getAdminId() == null) {
+                pstmt.setNull(3, Types.INTEGER);
+            } else {
+                pstmt.setInt(3, club.getAdminId());
+            }
+            pstmt.setInt(4, club.getId());
             return pstmt.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
