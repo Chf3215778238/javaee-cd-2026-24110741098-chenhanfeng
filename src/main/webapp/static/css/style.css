@@ -63,6 +63,7 @@ tr:hover td{background:#faf8ff}
 .btn-danger:hover{background:#ffd7e3}
 .btn-green{background:#e6f7f0;color:#0e9c76}
 .btn-green:hover{background:#d0f1e6}
+.btn-disabled{background:#e9ecf2;color:#8a92a6;cursor:not-allowed;box-shadow:none}
 .btn-block{width:100%}
 
 /* 表单 */

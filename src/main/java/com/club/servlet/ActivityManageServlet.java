@@ -50,6 +50,10 @@ public class ActivityManageServlet extends HttpServlet {
         if ("status".equals(action)) {
             int id = Integer.parseInt(request.getParameter("id"));
             String status = request.getParameter("status");
+            if (!"normal".equals(status) && !"end".equals(status) && !"cancel".equals(status)) {
+                response.sendRedirect(ctx + "/jsp/adminActivityList.jsp");
+                return;
+            }
             actDao.updateStatus(id, status);
             response.sendRedirect(ctx + "/jsp/adminActivityList.jsp");
             return;

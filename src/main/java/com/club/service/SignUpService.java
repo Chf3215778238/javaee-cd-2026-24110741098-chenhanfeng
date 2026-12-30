@@ -19,7 +19,7 @@ import java.util.Date;
  * R2 当前时间必须落在 sign_start ~ sign_end 报名时间窗内；
  * R3 报名人数不得超过 max_num（0 表示不限）；
  * R4 同一用户不能重复报名（数据库唯一键 + 业务校验双保险）；
- * R5 取消报名只在报名截止前允许。
+ * R5 取消报名只在活动状态为 normal 且报名截止前允许。
  */
 public class SignUpService {
 
@@ -83,6 +83,9 @@ public class SignUpService {
         Activity act = activityDao.findById(activityId);
         if (act == null) {
             return Result.fail("活动不存在");
+        }
+        if (!"normal".equals(act.getStatus())) {
+            return Result.fail("该活动当前状态为“" + statusText(act.getStatus()) + "”，无法取消报名");
         }
         Date now = new Date();
         if (act.getSignEnd() != null && now.after(act.getSignEnd())) {

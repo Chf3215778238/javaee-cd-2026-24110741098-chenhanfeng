@@ -41,9 +41,12 @@
             && act.getStartTime() != null && act.getEndTime() != null
             && now.after(act.getStartTime()) && now.before(act.getEndTime());
     String statusText, statusCls;
-    if("normal".equals(act.getStatus())) { statusText = "进行中"; statusCls = "tag-normal"; }
-    else if("end".equals(act.getStatus())) { statusText = "已结束"; statusCls = "tag-end"; }
-    else { statusText = "已取消"; statusCls = "tag-cancel"; }
+    if("normal".equals(act.getStatus())) { statusText = "进行中（normal）"; statusCls = "tag-normal"; }
+    else if("end".equals(act.getStatus())) { statusText = "已结束（end）"; statusCls = "tag-end"; }
+    else { statusText = "已取消（cancel）"; statusCls = "tag-cancel"; }
+    String closedHint = "end".equals(act.getStatus())
+            ? "本活动已结束，无法报名 / 签到"
+            : "本活动已取消，无法报名 / 签到";
     String tagTxt = act.getTag() == null ? "综合" : act.getTag();
     String tagCls;
     if("思想成长".equals(tagTxt)) tagCls = "#eef1ff;color:#3b5bfe";
@@ -144,7 +147,8 @@
                 } else {
             %>
                 <div class="status-panel">
-                    <span>本活动已结束，无法报名 / 签到</span>
+                    <span><%=closedHint%></span>
+                    <button type="button" class="btn btn-disabled" disabled>报名已关闭</button>
                 </div>
             <%
                 }

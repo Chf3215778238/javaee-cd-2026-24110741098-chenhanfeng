@@ -86,6 +86,11 @@
                         if("normal".equals(act.getStatus())){
                     %>
                     <a class="op op-end" href="<%=ctx%>/manage/activity?action=status&id=<%=act.getId()%>&status=end">结束</a>
+                    <a class="op op-del" href="<%=ctx%>/manage/activity?action=status&id=<%=act.getId()%>&status=cancel" onclick="return confirm('确认取消该活动？')">取消</a>
+                    <%
+                        } else {
+                    %>
+                    <a class="op op-list" href="<%=ctx%>/manage/activity?action=status&id=<%=act.getId()%>&status=normal">恢复进行</a>
                     <%
                         }
                     %>
