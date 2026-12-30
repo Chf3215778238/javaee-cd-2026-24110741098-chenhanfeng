@@ -62,3 +62,19 @@ VALUES (2, '周末登山活动（已取消）', '活动已取消，用于验证 
 -- 给限额活动预置 1 条报名，制造“名额已满”
 INSERT INTO `sign_up` (`activity_id`, `user_id`)
 SELECT a.id, 2 FROM `activity` a WHERE a.title = '篮球社战术训练（限额 1 人）' LIMIT 1;
+
+-- 核对本脚本插入的 8 条演示活动，预期输出：cancel=1、end=2、normal=5。
+SELECT `status`, COUNT(*) AS demo_count
+FROM `activity`
+WHERE `title` IN (
+    '校园摄影作品分享会',
+    '篮球社战术训练（限额 1 人）',
+    '摄影协会招新宣讲',
+    '新生篮球友谊赛（现场签到演示）',
+    '图书馆志愿整理活动',
+    '旧书回收公益行（已结束）',
+    '社团骨干见面会（已结束）',
+    '周末登山活动（已取消）'
+)
+GROUP BY `status`
+ORDER BY `status`;
