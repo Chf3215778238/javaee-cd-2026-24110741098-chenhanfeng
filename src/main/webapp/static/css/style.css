@@ -52,6 +52,9 @@ tr:hover td{background:#faf8ff}
 .op-list{color:#0e9c76}
 .op-del{color:#d6336c}
 .op-end{color:#f59f00}
+.op-form{display:inline-flex;align-items:center;gap:4px;margin:0}
+.op-select{font-size:13px;border:1px solid #e1dcf5;border-radius:8px;padding:2px 4px;background:#fff;color:#3b3550}
+.op-btn{background:none;border:none;padding:0;font:inherit;cursor:pointer}
 
 /* 按钮 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}

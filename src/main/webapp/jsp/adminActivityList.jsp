@@ -12,6 +12,10 @@
         response.sendRedirect(request.getContextPath() + "/jsp/login.jsp");
         return;
     }
+    if(!"clubAdmin".equals(loginUser.getRole())){
+        response.sendError(HttpServletResponse.SC_FORBIDDEN, "只有社团管理员可以访问活动管理");
+        return;
+    }
     String ctx = request.getContextPath();
     ClubDao clubDao = new ClubDao();
     Club myClub = clubDao.findByAdmin(loginUser.getId());
@@ -82,18 +86,15 @@
                     <a class="op op-list" href="<%=ctx%>/jsp/adminSignUpList.jsp?id=<%=act.getId()%>">报名名单</a>
                     <a class="op op-list" href="<%=ctx%>/jsp/adminSignInList.jsp?id=<%=act.getId()%>">签到名单</a>
                     <a class="op op-del" href="<%=ctx%>/manage/activity?action=delete&id=<%=act.getId()%>" onclick="return confirm('确认删除该活动？')">删除</a>
-                    <%
-                        if("normal".equals(act.getStatus())){
-                    %>
-                    <a class="op op-end" href="<%=ctx%>/manage/activity?action=status&id=<%=act.getId()%>&status=end">结束</a>
-                    <a class="op op-del" href="<%=ctx%>/manage/activity?action=status&id=<%=act.getId()%>&status=cancel" onclick="return confirm('确认取消该活动？')">取消</a>
-                    <%
-                        } else {
-                    %>
-                    <a class="op op-list" href="<%=ctx%>/manage/activity?action=status&id=<%=act.getId()%>&status=normal">恢复进行</a>
-                    <%
-                        }
-                    %>
+                    <form class="op-form" method="post" action="<%=ctx%>/manage/activity/status">
+                        <input type="hidden" name="id" value="<%=act.getId()%>">
+                        <select class="op-select" name="status" aria-label="活动状态">
+                            <option value="normal" <%= "normal".equals(act.getStatus()) ? "selected" : "" %>>进行中</option>
+                            <option value="end" <%= "end".equals(act.getStatus()) ? "selected" : "" %>>已结束</option>
+                            <option value="cancel" <%= "cancel".equals(act.getStatus()) ? "selected" : "" %>>已取消</option>
+                        </select>
+                        <button class="op op-edit op-btn" type="submit">切换</button>
+                    </form>
                 </td>
             </tr>
         <%

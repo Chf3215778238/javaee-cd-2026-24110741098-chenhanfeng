@@ -1,7 +1,9 @@
 package com.club.servlet;
 
 import com.club.dao.ActivityDao;
+import com.club.dao.ClubDao;
 import com.club.entity.Activity;
+import com.club.entity.Club;
 import com.club.entity.User;
 
 import javax.servlet.ServletException;
@@ -12,12 +14,11 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 
 @WebServlet("/manage/activity")
 public class ActivityManageServlet extends HttpServlet {
-    private ActivityDao actDao = new ActivityDao();
-    private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
+    private final ActivityDao actDao = new ActivityDao();
+    private final ClubDao clubDao = new ClubDao();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -31,8 +32,17 @@ public class ActivityManageServlet extends HttpServlet {
 
         HttpSession session = request.getSession();
         User loginUser = (User) session.getAttribute("loginUser");
-        if (loginUser == null || !"clubAdmin".equals(loginUser.getRole())) {
+        if (loginUser == null) {
             response.sendRedirect(request.getContextPath() + "/jsp/login.jsp");
+            return;
+        }
+        if (!"clubAdmin".equals(loginUser.getRole())) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "只有社团管理员可以维护活动");
+            return;
+        }
+        Club myClub = clubDao.findByAdmin(loginUser.getId());
+        if (myClub == null) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "当前账号未绑定社团");
             return;
         }
         String ctx = request.getContextPath();
@@ -40,28 +50,29 @@ public class ActivityManageServlet extends HttpServlet {
 
         // 删除
         if ("delete".equals(action)) {
-            int id = Integer.parseInt(request.getParameter("id"));
-            actDao.delete(id);
-            response.sendRedirect(ctx + "/jsp/adminActivityList.jsp");
-            return;
-        }
-
-        // 改状态（结束/取消/恢复）
-        if ("status".equals(action)) {
-            int id = Integer.parseInt(request.getParameter("id"));
-            String status = request.getParameter("status");
-            if (!"normal".equals(status) && !"end".equals(status) && !"cancel".equals(status)) {
-                response.sendRedirect(ctx + "/jsp/adminActivityList.jsp");
+            int id;
+            try {
+                id = Integer.parseInt(request.getParameter("id"));
+            } catch (NumberFormatException e) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "活动参数不合法");
                 return;
             }
-            actDao.updateStatus(id, status);
+            Activity existing = actDao.findById(id);
+            if (existing == null) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND, "活动不存在");
+                return;
+            }
+            if (existing.getClubId() == null || !existing.getClubId().equals(myClub.getId())) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "只能删除本社团的活动");
+                return;
+            }
+            actDao.delete(id);
             response.sendRedirect(ctx + "/jsp/adminActivityList.jsp");
             return;
         }
 
         // 新增或修改
         String idParam = request.getParameter("id");
-        String clubId = request.getParameter("clubId");
         String title = request.getParameter("title");
         String content = request.getParameter("content");
         String startTime = request.getParameter("startTime");
@@ -77,21 +88,43 @@ public class ActivityManageServlet extends HttpServlet {
             return;
         }
 
+        Activity existing = null;
+        int editId = -1;
+        if (idParam != null && !idParam.isEmpty()) {
+            try {
+                editId = Integer.parseInt(idParam);
+            } catch (NumberFormatException e) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "活动参数不合法");
+                return;
+            }
+            existing = actDao.findById(editId);
+            if (existing == null) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND, "活动不存在");
+                return;
+            }
+            if (existing.getClubId() == null || !existing.getClubId().equals(myClub.getId())) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "只能修改本社团的活动");
+                return;
+            }
+        }
+
         try {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
             Activity act = new Activity();
+            act.setId(existing == null ? null : editId);
             act.setTitle(title);
             act.setContent(content);
             act.setTag(tag == null || tag.trim().isEmpty() ? "综合" : tag.trim());
             act.setPoints(points == null || points.trim().isEmpty() ? 0 : Integer.parseInt(points.trim()));
-            act.setClubId(Integer.parseInt(clubId));
+            // clubId 不接受表单任意指定，始终使用当前管理员负责的社团。
+            act.setClubId(myClub.getId());
             act.setStartTime(sdf.parse(startTime));
             act.setEndTime(sdf.parse(endTime));
             act.setSignStart(sdf.parse(signStart));
             act.setSignEnd(sdf.parse(signEnd));
             act.setMaxNum(maxNum == null || maxNum.isEmpty() ? 0 : Integer.parseInt(maxNum));
 
-            if (idParam != null && !idParam.isEmpty()) {
-                act.setId(Integer.parseInt(idParam));
+            if (existing != null) {
                 actDao.update(act);
             } else {
                 actDao.insert(act);
